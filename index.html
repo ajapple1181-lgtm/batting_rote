@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>打撃ローテ自動生成</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --bg: #020817;
+      --panel: #020817;
+      --accent: #38bdf8;
+      --accent2: #6366f1;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --radius-xl: 24px;
+      --radius-md: 18px;
+      --font: system-ui, -apple-system, BlinkMacSystemFont,
+              "SF Pro Text", "Noto Sans JP", sans-serif;
+    }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 22px 14px 26px;
+      font-family: var(--font);
+      background:
+        radial-gradient(1400px 700px at 6% 0%, #111827 0%, #020817 55%, #000 100%);
+      color: var(--text);
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 650;
+      letter-spacing: 0.06em;
+      color: #f9fafb;
+    }
+
+    .sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      max-width: 980px;
+      line-height: 1.7;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      border-radius: var(--radius-xl);
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,0.14), transparent),
+        radial-gradient(circle at top right, rgba(79,70,229,0.09), transparent),
+        var(--panel);
+      border: 1px solid rgba(148,163,253,0.25);
+      box-shadow: 0 22px 72px rgba(15,23,42,0.98);
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 2.1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(148,163,253,0.26);
+      background:
+        radial-gradient(circle at top right, rgba(56,189,248,0.10), transparent),
+        rgba(2,6,23,0.98);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #bfdbfe;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    label {
+      font-size: 9px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 1px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 5px 7px;
+      font-size: 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(148,163,253,0.38);
+      background: #020817;
+      color: var(--text);
+      outline: none;
+      transition: all 0.16s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.25);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) 0.7fr 0.7fr 22px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .del-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,253,0.4);
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: all 0.15s ease;
+    }
+
+    .del-btn:hover {
+      background: rgba(127,29,29,0.96);
+      color: #fee2e2;
+      border-color: rgba(252,165,165,0.98);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 6px 0;
+      font-size: 9px;
+      color: var(--muted);
+    }
+
+    .btn {
+      padding: 5px 12px;
+      font-size: 10px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(to right, var(--accent), var(--accent2));
+      color: #020817;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(56,189,248,0.46);
+      white-space: nowrap;
+      transition: all 0.16s ease-out;
+    }
+
+    .btn span { font-size: 11px; }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(79,70,229,0.55);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(56,189,248,0.78);
+      box-shadow: none;
+    }
+
+    .btn-outline:hover {
+      background: rgba(3,7,18,1);
+      box-shadow: 0 10px 26px rgba(15,23,42,0.98);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 4px;
+      font-size: 10px;
+    }
+
+    th, td {
+      border-bottom: 1px solid rgba(75,85,99,0.75);
+      padding: 3px 4px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 9px;
+      color: var(--muted);
+      background: #020817;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-weight: 500;
+    }
+
+    .scroll {
+      max-height: 430px;
+      overflow: auto;
+      margin-top: 4px;
+      border-radius: 14px;
+      border: 1px solid rgba(75,85,99,0.8);
+      background:
+        radial-gradient(circle at top left, rgba(15,23,42,1), transparent),
+        #020817;
+    }
+
+    .msg {
+      margin-top: 5px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      font-size: 8.8px;
+      line-height: 1.6;
+    }
+
+    .ok {
+      background: rgba(22,101,52,0.98);
+      color: #bbf7d0;
+      border: 1px solid rgba(22,163,74,0.96);
+    }
+
+    .err {
+      background: rgba(127,29,29,0.98);
+      color: #fee2e2;
+      border: 1px solid rgba(254,202,202,0.96);
+    }
+
+    .info {
+      background: rgba(30,64,175,0.98);
+      color: #dbeafe;
+      border: 1px solid rgba(129,140,248,0.96);
+    }
+
+    .note {
+      font-size: 8px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.6;
+    }
+
+    ul.rule-list {
+      margin: 4px 0 0 14px;
+      padding: 0;
+      list-style: disc;
+      font-size: 9px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+<h1>打撃ローテ自動生成</h1>
+<div class="sub">
+  投手・捕手の連続起用と、マシン打撃＋打者2人のローテを一括で計算します。<br>
+  まず「投手捕手の前後1本も打者禁止」の厳しめ条件で探索し、無理な場合は自動で
+  「そのローテのみ禁止」のゆるめ条件に切り替えて解を探します。
+</div>
+
+<div class="app">
+  <!-- 入力パネル -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon">P</span> メンバー & 条件設定
+    </div>
+
+    <div class="controls">
+      <div>
+        <label>ローテ本数</label>
+        <input type="number" id="rotations" value="9" min="3" max="30">
+      </div>
+      <button class="btn-outline" id="addRowBtn">＋メンバー追加</button>
+      <button class="btn-outline" id="demoBtn">★デモ読込</button>
+      <button class="btn-outline" id="clearBtn">クリア</button>
+    </div>
+
+    <div id="players"></div>
+
+    <div class="note">
+      ■ 前提（このロジックできれいに回す条件）<br>
+      ・メンバー人数 = ローテ本数<br>
+      ・投手P連続の合計 = ローテ本数（各列に投手1人）<br>
+      ・捕手C連続の合計 = ローテ本数（各列に捕手1人）<br>
+      ・各選手は 1回だけ「マシン → 打者1 → 打者2」を担当（3連続）。<br>
+      ・打者3連は周回OK（s+1, s+2 はローテ数でmod）。<br>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="generateBtn"><span>▶</span>ローテ生成</button>
+    </div>
+
+    <div id="message"></div>
+  </div>
+
+  <!-- 結果パネル -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon">R</span> ローテ結果
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>R</th>
+            <th>投手</th>
+            <th>捕手</th>
+            <th>マシン</th>
+            <th>打者1</th>
+            <th>打者2</th>
+          </tr>
+        </thead>
+        <tbody id="resultBody"></tbody>
+      </table>
+    </div>
+    <div class="note">
+      ルール概要：
+      <ul class="rule-list">
+        <li>各列：投手1 / 捕手1 / マシン1 / 打者2。同じ列で同じ名前は1回まで。</li>
+        <li>投手・捕手は指定した連続ローテで配置。同じ列でP/C兼任は禁止。</li>
+        <li>厳しめモード：P/Cをした列の前後1列もその選手は打撃禁止。</li>
+        <li>ゆるめモード：P/Cをした「その列のみ」打撃禁止。</li>
+        <li>各選手は1回だけ「マシン(s)→打者1(s+1)→打者2(s+2)」(周回) を担当。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  const playersDiv = document.getElementById('players');
+  const rotationsInput = document.getElementById('rotations');
+  const msgDiv = document.getElementById('message');
+  const tbody = document.getElementById('resultBody');
+
+  /* ========= メンバー行 ========= */
+  function addPlayerRow(name = '', p = 0, c = 0) {
+    const row = document.createElement('div');
+    row.className = 'row';
+
+    row.innerHTML = `
+      <div>
+        <label>名前</label>
+        <input type="text" class="name" value="${name}">
+      </div>
+      <div>
+        <label>P連続</label>
+        <input type="number" class="pLen" value="${p}" min="0" max="30">
+      </div>
+      <div>
+        <label>C連続</label>
+        <input type="number" class="cLen" value="${c}" min="0" max="30">
+      </div>
+      <button class="del-btn" title="削除">✕</button>
+    `;
+
+    const delBtn = row.querySelector('.del-btn');
+    delBtn.addEventListener('click', () => {
+      row.remove();
+    });
+
+    playersDiv.appendChild(row);
+  }
+
+  // 初期デモ（全員 P=0, C=0 ／ 指定順で表示）
+function loadDemo() {
+  playersDiv.innerHTML = '';
+
+  // この順番：
+  // 森田、林、山田子、祖父江、川瀬、今﨑、浜上、石本、山田泰
+  addPlayerRow('森田',   0, 0);
+  addPlayerRow('林',     0, 0);
+  addPlayerRow('山田子', 0, 0);
+  addPlayerRow('祖父江', 0, 0);
+  addPlayerRow('川瀬',   0, 0);
+  addPlayerRow('今﨑',   0, 0);
+  addPlayerRow('浜上',   0, 0);
+  addPlayerRow('石本',   0, 0);
+  addPlayerRow('山田泰', 0, 0);
+}
+
+  function readPlayers() {
+    const rows = playersDiv.querySelectorAll('.row');
+    const players = [];
+    rows.forEach(row => {
+      const name = row.querySelector('.name').value.trim();
+      if (!name) return;
+      const pLen = parseInt(row.querySelector('.pLen').value || '0', 10);
+      const cLen = parseInt(row.querySelector('.cLen').value || '0', 10);
+      players.push({ name, pLen, cLen });
+    });
+    return players;
+  }
+
+  /* ========= 連続ブロック配置（縦方向） ========= */
+  function placeBlocksLinear(N, blocks, conflictCheck) {
+    const arr = new Array(N).fill(null);
+    blocks.sort((a, b) => b.len - a.len);
+
+    function dfs(i) {
+      if (i === blocks.length) return true;
+      const { name, len } = blocks[i];
+
+      for (let start = 0; start <= N - len; start++) {
+        let ok = true;
+        for (let t = start; t < start + len; t++) {
+          if (arr[t] !== null) { ok = false; break; }
+          if (conflictCheck && conflictCheck(name, t)) { ok = false; break; }
+        }
+        if (!ok) continue;
+
+        for (let t = start; t < start + len; t++) arr[t] = name;
+
+        if (dfs(i + 1)) return true;
+
+        for (let t = start; t < start + len; t++) arr[t] = null;
+      }
+      return false;
+    }
+
+    return dfs(0) ? arr : null;
+  }
+
+  /* ========= ソルバー本体 ========= */
+
+  // banned の作成
+  function buildBanned(N, players, P, C, useMargin) {
+    const banned = {};
+    players.forEach(pl => banned[pl.name] = new Set());
+
+    for (let r = 0; r < N; r++) {
+      const roles = [P[r], C[r]];
+      roles.forEach(name => {
+        if (!name) return;
+        if (useMargin) {
+          // 前後1本＋当該列
+          for (let t = r - 1; t <= r + 1; t++) {
+            if (t >= 0 && t < N) banned[name].add(t);
+          }
+        } else {
+          // 当該列のみ
+          banned[name].add(r);
+        }
+      });
+    }
+    return banned;
+  }
+
+  // 打者3連ブロック配置（M,B1,B2）
+  function solveHitters(N, players, P, C, banned) {
+    const M  = new Array(N).fill(null);
+    const B1 = new Array(N).fill(null);
+    const B2 = new Array(N).fill(null);
+    const usedStart = new Array(N).fill(false);
+
+    // 各選手の開始候補
+    const candidates = players.map(pl => {
+      const starts = [];
+      for (let s = 0; s < N; s++) {
+        const r1 = s;
+        const r2 = (s + 1) % N;
+        const r3 = (s + 2) % N;
+
+        if (banned[pl.name].has(r1) ||
+            banned[pl.name].has(r2) ||
+            banned[pl.name].has(r3)) continue;
+
+        starts.push(s);
+      }
+      return { name: pl.name, starts };
+    });
+
+    // 候補ゼロがいるなら不可
+    if (candidates.some(c => c.starts.length === 0)) return null;
+
+    // 候補少ない順に
+    candidates.sort((a, b) => a.starts.length - b.starts.length);
+
+    function canPlace(name, s) {
+      const r1 = s;
+      const r2 = (s + 1) % N;
+      const r3 = (s + 2) % N;
+
+      // M列
+      if (M[r1] !== null) return false;
+      if ([P[r1], C[r1], B1[r1], B2[r1]].includes(name)) return false;
+
+      // B1列
+      if (B1[r2] !== null) return false;
+      if ([P[r2], C[r2], M[r2], B2[r2]].includes(name)) return false;
+
+      // B2列
+      if (B2[r3] !== null) return false;
+      if ([P[r3], C[r3], M[r3], B1[r3]].includes(name)) return false;
+
+      return true;
+    }
+
+    function dfs(i) {
+      if (i === candidates.length) {
+        return { M: M.slice(), B1: B1.slice(), B2: B2.slice() };
+      }
+
+      const { name, starts } = candidates[i];
+
+      for (const s of starts) {
+        if (usedStart[s]) continue; // マシンは各ローテ1人
+        if (!canPlace(name, s)) continue;
+
+        const r1 = s;
+        const r2 = (s + 1) % N;
+        const r3 = (s + 2) % N;
+
+        usedStart[s] = true;
+        M[r1]  = name;
+        B1[r2] = name;
+        B2[r3] = name;
+
+        const res = dfs(i + 1);
+        if (res) return res;
+
+        usedStart[s] = false;
+        M[r1]  = null;
+        B1[r2] = null;
+        B2[r3] = null;
+      }
+      return null;
+    }
+
+    return dfs(0);
+  }
+
+  // 全体ソルバー（useMargin=true で試してダメなら false）
+  function solveAll(N, players, useMargin) {
+    const pBlocks = players.filter(p => p.pLen > 0).map(p => ({ name: p.name, len: p.pLen }));
+    const cBlocks = players.filter(p => p.cLen > 0).map(p => ({ name: p.name, len: p.cLen }));
+
+    const P = new Array(N).fill(null);
+
+    // 投手ブロック配置
+    function dfsP(i) {
+      if (i === pBlocks.length) {
+        if (P.some(v => v === null)) return null;
+        return solveC(P);
+      }
+
+      const { name, len } = pBlocks[i];
+
+      for (let start = 0; start <= N - len; start++) {
+        let ok = true;
+        for (let t = start; t < start + len; t++) {
+          if (P[t] !== null) { ok = false; break; }
+        }
+        if (!ok) continue;
+
+        for (let t = start; t < start + len; t++) P[t] = name;
+
+        const result = dfsP(i + 1);
+        if (result) return result;
+
+        for (let t = start; t < start + len; t++) P[t] = null;
+      }
+      return null;
+    }
+
+    // 捕手ブロック配置＋打者まで
+    function solveC(Pfixed) {
+      const C = new Array(N).fill(null);
+      const blocks = cBlocks.slice().sort((a, b) => b.len - a.len);
+
+      function dfsC(i) {
+        if (i === blocks.length) {
+          if (C.some(v => v === null)) return null;
+          const banned = buildBanned(N, players, Pfixed, C, useMargin);
+          const hitters = solveHitters(N, players, Pfixed, C, banned);
+          if (!hitters) return null;
+          return {
+            P: Pfixed.slice(),
+            C: C.slice(),
+            M: hitters.M,
+            B1: hitters.B1,
+            B2: hitters.B2
+          };
+        }
+
+        const { name, len } = blocks[i];
+
+        for (let start = 0; start <= N - len; start++) {
+          let ok = true;
+          for (let t = start; t < start + len; t++) {
+            if (C[t] !== null) { ok = false; break; }
+            if (Pfixed[t] === name) { ok = false; break; } // 同列P/C禁止
+          }
+          if (!ok) continue;
+
+          for (let t = start; t < start + len; t++) C[t] = name;
+
+          const res = dfsC(i + 1);
+          if (res) return res;
+
+          for (let t = start; t < start + len; t++) C[t] = null;
+        }
+        return null;
+      }
+
+      return dfsC(0);
+    }
+
+    return dfsP(0);
+  }
+
+  /* ========= generateSchedule ========= */
+
+  function generateSchedule() {
+    msgDiv.innerHTML = '';
+    tbody.innerHTML = '';
+
+    const N = parseInt(rotationsInput.value, 10);
+    const players = readPlayers();
+
+    if (!players.length) {
+      msgDiv.innerHTML = `<div class="err">メンバーを入力してください。</div>`;
+      return;
+    }
+    if (N < 3) {
+      msgDiv.innerHTML = `<div class="err">ローテ本数は3以上にしてください。</div>`;
+      return;
+    }
+
+    const K = players.length;
+    if (K !== N) {
+      msgDiv.innerHTML = `
+        <div class="err">
+          メンバー数=${K}、ローテ本数=${N} です。<br>
+          このロジック（全員1回ずつマシン→打者1→打者2）では、
+          メンバー数とローテ本数を一致させてください。
+        </div>`;
+      return;
+    }
+
+    let totalP = 0, totalC = 0;
+    players.forEach(p => { totalP += p.pLen; totalC += p.cLen; });
+
+    if (totalP !== N || totalC !== N) {
+      msgDiv.innerHTML = `
+        <div class="err">
+          投手連続数の合計 = ${totalP}、捕手連続数の合計 = ${totalC} です。<br>
+          それぞれローテ本数(${N})と一致させてください。
+        </div>`;
+      return;
+    }
+
+    // ① 厳しめ：前後1本も打撃禁止
+    let result = solveAll(N, players, true);
+    if (result) {
+      msgDiv.innerHTML = `
+        <div class="ok">
+          厳しめ条件（投手・捕手の前後1本も打撃禁止）でローテを生成しました。
+        </div>`;
+    } else {
+      // ② ゆるめ：そのローテのみ打撃禁止
+      result = solveAll(N, players, false);
+      if (result) {
+        msgDiv.innerHTML = `
+          <div class="info">
+            厳しめ条件では解が見つからなかったため、<br>
+            「投手・捕手をしたそのローテのみ打撃禁止」の条件に緩和して生成しました。
+          </div>`;
+      } else {
+        msgDiv.innerHTML = `
+          <div class="err">
+            指定された条件では、厳しめ条件・緩和条件どちらでも
+            ローテを組むことができませんでした。<br>
+            ・投手/捕手の連続数を少し変更する<br>
+            ・投手/捕手を担当するメンバーを入れ替える<br>
+            などを調整して再実行してください。
+          </div>`;
+        return;
+      }
+    }
+
+    const { P, C, M, B1, B2 } = result;
+
+    tbody.innerHTML = '';
+    for (let r = 0; r < N; r++) {
+      const tr = document.createElement('tr');
+      [r + 1, P[r], C[r], M[r], B1[r], B2[r]].forEach(text => {
+        const td = document.createElement('td');
+        td.textContent = text || '';
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+  }
+
+  /* ========= イベント ========= */
+
+  document.getElementById('addRowBtn').addEventListener('click', () => addPlayerRow());
+  document.getElementById('demoBtn').addEventListener('click', loadDemo);
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    playersDiv.innerHTML = '';
+    tbody.innerHTML = '';
+    msgDiv.innerHTML = '';
+  });
+  document.getElementById('generateBtn').addEventListener('click', generateSchedule);
+
+  // 起動時：デモ読み込み
+  loadDemo();
+</script>
+</body>
+</html>
